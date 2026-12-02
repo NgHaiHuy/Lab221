@@ -15,4 +15,8 @@ public class FibonacciView {
         System.out.println(String.format(Message.TITLE_FIBONACCI, responseDTO.getCount()));
         System.out.println(responseDTO);
     }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
+    }
 }

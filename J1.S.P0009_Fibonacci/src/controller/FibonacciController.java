@@ -1,33 +1,38 @@
 package controller;
 
+import constants.Constants;
 import constants.Message;
 import dto.FibonacciRequestDTO;
 import dto.FibonacciResponseDTO;
-import service.FibonacciService;
+import model.FibonacciModel;
+import utils.Validation;
 import view.FibonacciView;
 
 public class FibonacciController {
 
-    private FibonacciService fibonacciService;
+    private FibonacciModel fibonacciModel;
     private FibonacciView fibonacciView;
 
     public FibonacciController() {
-        fibonacciService = new FibonacciService();
+        fibonacciModel = new FibonacciModel();
         fibonacciView = new FibonacciView();
     }
 
-    // Function: Find and display Fibonacci sequence
-    public void displayFibonacci(FibonacciRequestDTO requestDTO) throws Exception {
-        if (requestDTO == null || requestDTO.getCount() <= 0) {
-            throw new Exception(Message.POSITIVE_NUMBER);
-        }
+    // Receive Request -> Request Data from Model -> Send Data to View
+    public void run() {
+        try {
+            int count = Validation.validatePositiveInteger(Constants.FIBONACCI_COUNT);
+            FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(count);
 
-        FibonacciResponseDTO result = fibonacciService.generateFibonacci(requestDTO);
-        if (result == null || result.getSequence() == null || result.getSequence().isEmpty()) {
-            throw new Exception(Message.EMPTY_SEQUENCE);
-        }
+            FibonacciResponseDTO responseDTO = fibonacciModel.generateFibonacci(requestDTO);
+            if (responseDTO == null || responseDTO.getSequence() == null || responseDTO.getSequence().isEmpty()) {
+                throw new Exception(Message.EMPTY_SEQUENCE);
+            }
 
-        fibonacciView.setResponseDTO(result);
-        fibonacciView.display();
+            fibonacciView.setResponseDTO(responseDTO);
+            fibonacciView.display();
+        } catch (Exception e) {
+            fibonacciView.displayMessage(e.getMessage());
+        }
     }
 }

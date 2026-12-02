@@ -13,4 +13,8 @@ public class CounterView {
     public void display() {
         System.out.println(responseDTO);
     }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
+    }
 }

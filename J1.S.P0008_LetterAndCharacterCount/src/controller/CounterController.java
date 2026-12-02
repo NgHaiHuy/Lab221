@@ -3,31 +3,42 @@ package controller;
 import constants.Message;
 import dto.CounterRequestDTO;
 import dto.CounterResponseDTO;
-import service.CounterService;
+import java.util.Scanner;
+import model.CounterModel;
+import utils.Validation;
 import view.CounterView;
 
 public class CounterController {
 
-    private CounterService counterService;
+    private Scanner sc;
+    private CounterModel counterModel;
     private CounterView counterView;
 
     public CounterController() {
-        counterService = new CounterService();
+        sc = new Scanner(System.in);
+        counterModel = new CounterModel();
         counterView = new CounterView();
     }
 
-    // Function: Count letters and characters then display result
-    public void countText(CounterRequestDTO requestDTO) throws Exception {
-        if (requestDTO == null || requestDTO.getContent() == null || requestDTO.getContent().isEmpty()) {
-            throw new Exception(Message.EMPTY_INPUT);
-        }
+    // Receive User Request (input ONLY in Controller) -> Model -> View
+    public void run() {
+        while (true) {
+            try {
+                counterView.displayMessage(Message.INPUT_CONTENT);
+                String content = Validation.getString(sc.nextLine());
 
-        CounterResponseDTO result = counterService.countLettersAndCharacters(requestDTO);
-        if (result == null) {
-            throw new Exception(Message.EMPTY_RESULT);
-        }
+                CounterRequestDTO requestDTO = new CounterRequestDTO(content);
+                CounterResponseDTO responseDTO = counterModel.countLettersAndCharacters(requestDTO);
+                if (responseDTO == null) {
+                    throw new Exception(Message.EMPTY_RESULT);
+                }
 
-        counterView.setResponseDTO(result);
-        counterView.display();
+                counterView.setResponseDTO(responseDTO);
+                counterView.display();
+                break;
+            } catch (Exception e) {
+                counterView.displayMessage(e.getMessage());
+            }
+        }
     }
 }
