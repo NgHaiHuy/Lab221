@@ -4,19 +4,25 @@ import constants.Constants;
 import constants.Message;
 import java.util.List;
 
+// Đối tượng đóng gói dữ liệu kết quả trả về từ Model sang Controller và View
 public class FibonacciResponseDTO {
 
+    // Số lượng phần tử của dãy
     private int count;
+    // Danh sách các số Fibonacci đã tính được
     private List<Long> sequence;
 
+    // Constructor không tham số
     public FibonacciResponseDTO() {
     }
 
+    // Constructor có tham số
     public FibonacciResponseDTO(int count, List<Long> sequence) {
         this.count = count;
         this.sequence = sequence;
     }
 
+    // Getter và Setter
     public int getCount() {
         return count;
     }
@@ -33,6 +39,7 @@ public class FibonacciResponseDTO {
         this.sequence = sequence;
     }
 
+    // Ghép các số Fibonacci thành một chuỗi cách nhau bởi dấu phẩy để View in ra
     @Override
     public String toString() {
         if (sequence == null || sequence.isEmpty()) {
@@ -41,6 +48,7 @@ public class FibonacciResponseDTO {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < sequence.size(); i++) {
             sb.append(sequence.get(i));
+            // Thêm dấu ", " giữa các phần tử (trừ phần tử cuối cùng)
             if (i < sequence.size() - 1) {
                 sb.append(Message.SEPARATOR);
             }
