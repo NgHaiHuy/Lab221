@@ -3,7 +3,7 @@ package dto;
 import constants.Constants;
 import model.Person;
 
-// Đối tượng đóng gói danh sách kết quả trả về từ Model sang Controller và View
+// Đối tượng đóng gói danh sách kết quả trả về từ Service sang Controller và View
 public class PersonResponseDTO {
 
     // Mảng Person sau khi đã sắp xếp tăng dần theo lương
@@ -31,7 +31,7 @@ public class PersonResponseDTO {
     @Override
     public String toString() {
         if (persons == null) {
-            return "";
+            return Constants.EMPTY_STRING;
         }
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < persons.length; i++) {

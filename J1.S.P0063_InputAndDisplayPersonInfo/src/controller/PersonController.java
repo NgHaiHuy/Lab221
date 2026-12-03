@@ -6,23 +6,24 @@ import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
 import java.util.Scanner;
 import model.Person;
-import model.PersonModel;
+import service.IPersonService;
 import utils.Validation;
-import view.PersonView;
+import view.IPersonView;
 
-// Lớp Controller nhận input từ người dùng (Scanner) và điều phối giữa Model với View
+// Lớp Controller nhận input từ người dùng (Scanner) và điều phối giữa Service với View (SRP & DIP)
 public class PersonController {
 
     // Scanner chỉ được dùng trong Controller để nhận dữ liệu từ người dùng
-    private Scanner sc;
-    private PersonModel personModel;
-    private PersonView personView;
+    private final Scanner sc;
+    // Phụ thuộc vào interface thay vì lớp cụ thể (Dependency Inversion)
+    private final IPersonService personService;
+    private final IPersonView personView;
 
-    // Constructor khởi tạo Scanner, Model và View
-    public PersonController() {
-        sc = new Scanner(System.in);
-        personModel = new PersonModel();
-        personView = new PersonView();
+    // Tiêm IPersonService và IPersonView qua constructor (Constructor Injection)
+    public PersonController(IPersonService personService, IPersonView personView) {
+        this.sc = new Scanner(System.in);
+        this.personService = personService;
+        this.personView = personView;
     }
 
     // Luồng chính hiển thị Menu 3 lựa chọn
@@ -57,7 +58,7 @@ public class PersonController {
         }
     }
 
-    // Chức năng 1: Nhập thông tin cho 3 Person và lưu vào Model
+    // Chức năng 1: Nhập thông tin cho 3 Person rồi nhờ Service lưu vào Repository
     private void handleInputPersons() {
         Person[] persons = new Person[Constants.MAX_PERSONS];
 
@@ -73,7 +74,7 @@ public class PersonController {
                     personView.displayPrompt(Message.INPUT_SALARY);
                     String sSalary = sc.nextLine();
                     PersonRequestDTO requestDTO = new PersonRequestDTO(name, address, sSalary);
-                    persons[i] = personModel.inputPersonInfo(requestDTO);
+                    persons[i] = personService.inputPersonInfo(requestDTO);
                     break;
                 } catch (Exception e) {
                     personView.displayMessage(e.getMessage());
@@ -81,13 +82,13 @@ public class PersonController {
             }
         }
 
-        personModel.setPersons(persons);
+        personService.savePersons(persons);
     }
 
-    // Chức năng 2: Gọi Model sắp xếp tăng dần theo lương rồi đẩy sang View hiển thị
+    // Chức năng 2: Gọi Service sắp xếp tăng dần theo lương rồi đẩy sang View hiển thị
     private void handleDisplaySortedPersons() {
         try {
-            PersonResponseDTO responseDTO = personModel.getSortedPersonsResponse();
+            PersonResponseDTO responseDTO = personService.getSortedPersonsResponse();
             personView.setResponseDTO(responseDTO);
             personView.display();
         } catch (Exception e) {

@@ -4,31 +4,32 @@ import constants.Constants;
 import constants.Message;
 import dto.FibonacciRequestDTO;
 import dto.FibonacciResponseDTO;
-import model.FibonacciModel;
+import service.IFibonacciService;
 import utils.Validation;
-import view.FibonacciView;
+import view.IFibonacciView;
 
-// Lớp Controller nhận yêu cầu và điều phối dữ liệu giữa Model với View
+// Lớp Controller nhận yêu cầu và điều phối giữa Service với View (SRP & DIP)
 public class FibonacciController {
 
-    private FibonacciModel fibonacciModel;
-    private FibonacciView fibonacciView;
+    // Phụ thuộc vào interface thay vì lớp cụ thể (Dependency Inversion)
+    private final IFibonacciService fibonacciService;
+    private final IFibonacciView fibonacciView;
 
-    // Constructor khởi tạo Model và View
-    public FibonacciController() {
-        fibonacciModel = new FibonacciModel();
-        fibonacciView = new FibonacciView();
+    // Tiêm IFibonacciService và IFibonacciView qua constructor (Constructor Injection)
+    public FibonacciController(IFibonacciService fibonacciService, IFibonacciView fibonacciView) {
+        this.fibonacciService = fibonacciService;
+        this.fibonacciView = fibonacciView;
     }
 
-    // Luồng chính: lấy yêu cầu số lượng -> gọi Model tính -> đẩy kết quả sang View hiển thị
+    // Luồng chính: kiểm tra số lượng -> gọi Service tính -> đẩy kết quả sang View hiển thị
     public void run() {
         try {
             // Kiểm tra số lượng phần tử hợp lệ rồi đóng gói vào RequestDTO
             int count = Validation.validatePositiveInteger(Constants.FIBONACCI_COUNT);
             FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(count);
 
-            // Gửi yêu cầu sang Model để tính dãy Fibonacci
-            FibonacciResponseDTO responseDTO = fibonacciModel.generateFibonacci(requestDTO);
+            // Gửi yêu cầu sang Service để tính dãy Fibonacci
+            FibonacciResponseDTO responseDTO = fibonacciService.generateFibonacci(requestDTO);
             if (responseDTO == null || responseDTO.getSequence() == null || responseDTO.getSequence().isEmpty()) {
                 throw new Exception(Message.EMPTY_SEQUENCE);
             }

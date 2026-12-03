@@ -1,41 +1,44 @@
-package model;
+package service;
 
 import constants.Message;
 import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
+import model.Person;
+import repository.IPersonRepository;
 import utils.Validation;
 
-// Lớp Model lưu trữ mảng Person và xử lý logic validate, sắp xếp BubbleSort
-public class PersonModel {
+// Lớp Service chứa toàn bộ logic nghiệp vụ tạo và sắp xếp Person theo lương (SRP, OCP, DIP)
+public class PersonService implements IPersonService {
 
-    // Mảng lưu danh sách các Person đã nhập
-    private Person[] persons;
+    // Phụ thuộc vào interface IPersonRepository thay vì lớp cụ thể (DIP)
+    private final IPersonRepository personRepository;
 
-    // Constructor không tham số
-    public PersonModel() {
-    }
-
-    // Getter và Setter
-    public Person[] getPersons() {
-        return persons;
-    }
-
-    public void setPersons(Person[] persons) {
-        this.persons = persons;
+    // Tiêm IPersonRepository qua constructor (Constructor Injection)
+    public PersonService(IPersonRepository personRepository) {
+        this.personRepository = personRepository;
     }
 
     // Hàm tạo đối tượng Person theo đúng chữ ký đề bài, tự kiểm tra và ném Exception nếu salary lỗi
+    @Override
     public Person inputPersonInfo(String name, String address, String sSalary) throws Exception {
         double salary = Validation.validateSalary(sSalary);
         return new Person(name, address, salary);
     }
 
     // Quá tải nhận trực tiếp RequestDTO từ Controller
+    @Override
     public Person inputPersonInfo(PersonRequestDTO requestDTO) throws Exception {
         return inputPersonInfo(requestDTO.getName(), requestDTO.getAddress(), requestDTO.getSSalary());
     }
 
+    // Lưu mảng Person vào Repository
+    @Override
+    public void savePersons(Person[] persons) {
+        personRepository.saveAll(persons);
+    }
+
     // Sắp xếp mảng Person tăng dần theo salary bằng thuật toán BubbleSort
+    @Override
     public Person[] sortBySalary(Person[] person) throws Exception {
         if (person == null || person.length == 0) {
             throw new Exception(Message.EMPTY_PERSON_LIST);
@@ -57,9 +60,14 @@ public class PersonModel {
         return person;
     }
 
-    // Sắp xếp danh sách hiện tại và đóng gói vào ResponseDTO trả về cho Controller/View
+    // Lấy dữ liệu từ Repository, sắp xếp tăng dần theo lương và đóng gói vào ResponseDTO
+    @Override
     public PersonResponseDTO getSortedPersonsResponse() throws Exception {
-        this.persons = sortBySalary(this.persons);
-        return new PersonResponseDTO(this.persons);
+        if (personRepository.isEmpty()) {
+            throw new Exception(Message.EMPTY_PERSON_LIST);
+        }
+        Person[] sortedPersons = sortBySalary(personRepository.findAll());
+        personRepository.saveAll(sortedPersons);
+        return new PersonResponseDTO(sortedPersons);
     }
 }

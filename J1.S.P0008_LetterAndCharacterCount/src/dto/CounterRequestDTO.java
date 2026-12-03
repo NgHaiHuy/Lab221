@@ -1,6 +1,6 @@
 package dto;
 
-// Đối tượng đóng gói dữ liệu đầu vào truyền từ Controller sang Model
+// Đối tượng đóng gói dữ liệu đầu vào truyền từ Controller sang Service
 public class CounterRequestDTO {
 
     // Chuỗi nội dung người dùng nhập vào

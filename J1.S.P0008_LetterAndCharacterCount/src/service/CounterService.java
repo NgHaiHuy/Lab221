@@ -1,4 +1,4 @@
-package model;
+package service;
 
 import constants.Constants;
 import dto.CounterRequestDTO;
@@ -6,52 +6,32 @@ import dto.CounterResponseDTO;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.StringTokenizer;
+import model.TextCounter;
+import repository.CounterRepository;
 
-// Lớp Model chứa dữ liệu và xử lý logic đếm từ, đếm ký tự
-public class CounterModel {
+// Lớp Service chứa toàn bộ logic nghiệp vụ đếm từ và đếm ký tự
+public class CounterService {
 
-    // Chuỗi gốc cần đếm
-    private String content;
-    // Kết quả đếm số lần xuất hiện của từng từ
-    private Map<String, Integer> wordCount;
-    // Kết quả đếm số lần xuất hiện của từng ký tự
-    private Map<Character, Integer> charCount;
+    // Repository lưu trữ kết quả đếm
+    private CounterRepository counterRepository;
 
-    // Constructor không tham số
-    public CounterModel() {
+    // Constructor khởi tạo Repository
+    public CounterService() {
+        counterRepository = new CounterRepository();
     }
 
-    // Getter và Setter
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public Map<String, Integer> getWordCount() {
-        return wordCount;
-    }
-
-    public void setWordCount(Map<String, Integer> wordCount) {
-        this.wordCount = wordCount;
-    }
-
-    public Map<Character, Integer> getCharCount() {
-        return charCount;
-    }
-
-    public void setCharCount(Map<Character, Integer> charCount) {
-        this.charCount = charCount;
-    }
-
-    // Nhận dữ liệu yêu cầu từ Controller, thực hiện đếm và trả kết quả qua ResponseDTO
+    // Nhận dữ liệu từ Controller, thực hiện đếm, lưu vào Repository và trả về ResponseDTO
     public CounterResponseDTO countLettersAndCharacters(CounterRequestDTO requestDTO) {
-        this.content = requestDTO.getContent();
-        this.wordCount = countWords(this.content);
-        this.charCount = countCharacters(this.content);
-        return new CounterResponseDTO(this.wordCount, this.charCount);
+        String content = requestDTO.getContent();
+        Map<String, Integer> wordCount = countWords(content);
+        Map<Character, Integer> charCount = countCharacters(content);
+
+        // Đóng gói vào Entity và lưu qua Repository
+        TextCounter textCounter = new TextCounter(content, wordCount, charCount);
+        counterRepository.save(textCounter);
+
+        TextCounter saved = counterRepository.find();
+        return new CounterResponseDTO(saved.getWordCount(), saved.getCharCount());
     }
 
     // Tách chuỗi thành từng từ bằng StringTokenizer và đếm số lần xuất hiện
@@ -86,11 +66,5 @@ public class CounterModel {
             }
         }
         return result;
-    }
-
-    // Trả về chuỗi kết quả đếm từ và đếm ký tự
-    @Override
-    public String toString() {
-        return wordCount + Constants.NEW_LINE + charCount;
     }
 }

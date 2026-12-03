@@ -19,6 +19,7 @@ public final class Constants {
     public static final int CHOICE_DISPLAY = 2;
     public static final int CHOICE_EXIT = 3;
 
-    // Ký tự xuống dòng
+    // Ký tự xuống dòng và chuỗi rỗng
     public static final String NEW_LINE = "\n";
+    public static final String EMPTY_STRING = "";
 }

@@ -4,7 +4,7 @@ import constants.Constants;
 import constants.Message;
 import java.util.List;
 
-// Đối tượng đóng gói dữ liệu kết quả trả về từ Model sang Controller và View
+// Đối tượng đóng gói dữ liệu kết quả trả về từ Service sang Controller và View
 public class FibonacciResponseDTO {
 
     // Số lượng phần tử của dãy

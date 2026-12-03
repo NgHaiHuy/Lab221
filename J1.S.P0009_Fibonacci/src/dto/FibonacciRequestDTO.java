@@ -1,6 +1,6 @@
 package dto;
 
-// Đối tượng đóng gói dữ liệu đầu vào truyền từ Controller sang Model
+// Đối tượng đóng gói dữ liệu đầu vào truyền từ Controller sang Service
 public class FibonacciRequestDTO {
 
     // Số lượng phần tử Fibonacci cần tính

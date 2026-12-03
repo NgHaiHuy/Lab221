@@ -3,7 +3,7 @@ package dto;
 import constants.Constants;
 import java.util.Map;
 
-// Đối tượng đóng gói dữ liệu kết quả trả về từ Model sang Controller và View
+// Đối tượng đóng gói dữ liệu kết quả trả về từ Service sang Controller và View
 public class CounterResponseDTO {
 
     // Lưu số lần xuất hiện của từng từ
