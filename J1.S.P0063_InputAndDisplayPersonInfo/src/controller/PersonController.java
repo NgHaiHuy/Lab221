@@ -5,12 +5,10 @@ import constants.Message;
 import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
 import java.util.Scanner;
-import model.Person;
 import service.IPersonService;
-import utils.Validation;
 import view.IPersonView;
 
-// Lớp Controller nhận input từ người dùng (Scanner) và điều phối giữa Service với View (SRP & DIP)
+// Lớp Controller chỉ nhận input thô từ người dùng (Scanner) và điều phối giữa Service với View (không gọi Validation)
 public class PersonController {
 
     // Scanner chỉ được dùng trong Controller để nhận dữ liệu từ người dùng
@@ -46,23 +44,23 @@ public class PersonController {
         }
     }
 
-    // Đọc và kiểm tra lựa chọn menu (1 - 3)
+    // Đọc chuỗi lựa chọn từ bàn phím và gửi sang Service kiểm tra hợp lệ (1 - 3)
     private int inputMenuChoice() {
         while (true) {
             try {
                 personView.displayPrompt(Message.INPUT_CHOICE);
-                return Validation.getChoice(sc.nextLine(), Constants.MIN_CHOICE, Constants.MAX_CHOICE);
+                return personService.validateMenuChoice(sc.nextLine());
             } catch (Exception e) {
                 personView.displayMessage(e.getMessage());
             }
         }
     }
 
-    // Chức năng 1: Nhập thông tin cho 3 Person rồi nhờ Service lưu vào Repository
+    // Chức năng 1: Nhập thông tin cho 3 Person, đóng gói RequestDTO và gửi sang Service lưu vào Repository
     private void handleInputPersons() {
-        Person[] persons = new Person[Constants.MAX_PERSONS];
+        personService.resetPersons();
 
-        for (int i = 0; i < persons.length; i++) {
+        for (int i = 0; i < Constants.MAX_PERSONS; i++) {
             personView.displayMessage(Message.INPUT_PERSON_TITLE);
 
             String name = inputNonEmptyText(Message.INPUT_NAME);
@@ -74,18 +72,16 @@ public class PersonController {
                     personView.displayPrompt(Message.INPUT_SALARY);
                     String sSalary = sc.nextLine();
                     PersonRequestDTO requestDTO = new PersonRequestDTO(name, address, sSalary);
-                    persons[i] = personService.inputPersonInfo(requestDTO);
+                    personService.addPerson(requestDTO);
                     break;
                 } catch (Exception e) {
                     personView.displayMessage(e.getMessage());
                 }
             }
         }
-
-        personService.savePersons(persons);
     }
 
-    // Chức năng 2: Gọi Service sắp xếp tăng dần theo lương rồi đẩy sang View hiển thị
+    // Chức năng 2: Gọi Service lấy dữ liệu từ Repository, sắp xếp tăng dần theo lương rồi đẩy sang View hiển thị
     private void handleDisplaySortedPersons() {
         try {
             PersonResponseDTO responseDTO = personService.getSortedPersonsResponse();
@@ -96,12 +92,12 @@ public class PersonController {
         }
     }
 
-    // Hàm phụ đọc chuỗi không rỗng (dùng cho name và address)
+    // Hàm phụ đọc chuỗi thô từ bàn phím và nhờ Service kiểm tra không rỗng
     private String inputNonEmptyText(String prompt) {
         while (true) {
             try {
                 personView.displayPrompt(prompt);
-                return Validation.getString(sc.nextLine());
+                return personService.validateText(sc.nextLine());
             } catch (Exception e) {
                 personView.displayMessage(e.getMessage());
             }

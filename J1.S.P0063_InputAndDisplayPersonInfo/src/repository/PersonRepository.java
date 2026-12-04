@@ -1,32 +1,53 @@
 package repository;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import model.Person;
 
-// Lớp Repository chịu trách nhiệm lưu trữ mảng Person trong bộ nhớ (SRP & LSP)
+// Lớp Repository chịu trách nhiệm lưu trữ danh sách Person trong bộ nhớ (SRP & LSP)
 public class PersonRepository implements IPersonRepository {
 
-    // Mảng lưu danh sách các Person đã nhập
-    private Person[] persons;
+    // Danh sách lưu trữ các Person đã nhập
+    private final List<Person> persons;
 
-    // Constructor không tham số
+    // Constructor khởi tạo danh sách rỗng
     public PersonRepository() {
+        this.persons = new ArrayList<>();
     }
 
-    // Lưu toàn bộ mảng Person vào bộ nhớ
+    // Xóa toàn bộ danh sách Person hiện tại
     @Override
-    public void saveAll(Person[] persons) {
-        this.persons = persons;
+    public void clear() {
+        persons.clear();
     }
 
-    // Lấy toàn bộ mảng Person đang lưu
+    // Thêm một Person vào danh sách lưu trữ
+    @Override
+    public void save(Person person) {
+        if (person != null) {
+            persons.add(person);
+        }
+    }
+
+    // Lưu đè toàn bộ mảng Person vào danh sách lưu trữ
+    @Override
+    public void saveAll(Person[] personArray) {
+        persons.clear();
+        if (personArray != null) {
+            persons.addAll(Arrays.asList(personArray));
+        }
+    }
+
+    // Lấy toàn bộ danh sách Person dưới dạng mảng Person[]
     @Override
     public Person[] findAll() {
-        return persons;
+        return persons.toArray(new Person[0]);
     }
 
-    // Kiểm tra mảng Person có đang rỗng hay chưa có dữ liệu không
+    // Kiểm tra danh sách Person có đang rỗng hay không
     @Override
     public boolean isEmpty() {
-        return persons == null || persons.length == 0;
+        return persons.isEmpty();
     }
 }

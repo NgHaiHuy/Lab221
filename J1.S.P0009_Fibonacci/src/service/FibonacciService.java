@@ -1,6 +1,7 @@
 package service;
 
 import constants.Constants;
+import constants.Message;
 import dto.FibonacciRequestDTO;
 import dto.FibonacciResponseDTO;
 import java.util.ArrayList;
@@ -8,8 +9,9 @@ import java.util.Arrays;
 import java.util.List;
 import model.Fibonacci;
 import repository.IFibonacciRepository;
+import utils.Validation;
 
-// Lớp Service chứa toàn bộ logic đệ quy tính dãy Fibonacci (SRP, OCP, DIP)
+// Lớp Service validate yêu cầu, lưu vào Repository rồi lấy từ Repository ra để tính Fibonacci (SRP, OCP, DIP)
 public class FibonacciService implements IFibonacciService {
 
     // Phụ thuộc vào interface IFibonacciRepository thay vì lớp cụ thể (DIP)
@@ -20,10 +22,24 @@ public class FibonacciService implements IFibonacciService {
         this.fibonacciRepository = fibonacciRepository;
     }
 
-    // Nhận yêu cầu từ Controller, tính dãy Fibonacci, lưu vào Repository và trả về ResponseDTO
+    // Validate request -> lưu dữ liệu vào Repository -> lấy từ Repository ra tính -> trả về ResponseDTO
     @Override
-    public FibonacciResponseDTO generateFibonacci(FibonacciRequestDTO requestDTO) {
-        int count = requestDTO.getCount();
+    public FibonacciResponseDTO generateFibonacci(FibonacciRequestDTO requestDTO) throws Exception {
+        if (requestDTO == null) {
+            throw new Exception(Message.POSITIVE_NUMBER);
+        }
+        // Kiểm tra số lượng phần tử hợp lệ ngay tại Service
+        int validCount = Validation.validatePositiveInteger(requestDTO.getCount());
+
+        // Lưu dữ liệu đầu vào từ Request vào Repository trước
+        Fibonacci inputData = new Fibonacci();
+        inputData.setCount(validCount);
+        fibonacciRepository.save(inputData);
+
+        // Lấy dữ liệu từ Repository ra để thực hiện tính toán
+        Fibonacci stored = fibonacciRepository.find();
+        int count = stored.getCount();
+
         // Mảng lưu tạm kết quả đã tính giúp hàm đệ quy chạy nhanh hơn
         long[] memo = new long[count];
         Arrays.fill(memo, Constants.UNCOMPUTED);
@@ -34,12 +50,11 @@ public class FibonacciService implements IFibonacciService {
             sequence.add(findFibonacci(i, memo));
         }
 
-        // Lưu kết quả vào Repository và trả về ResponseDTO
-        Fibonacci fibonacci = new Fibonacci(count, sequence);
-        fibonacciRepository.save(fibonacci);
+        // Cập nhật kết quả vào Repository và trả về ResponseDTO
+        stored.setSequence(sequence);
+        fibonacciRepository.save(stored);
 
-        Fibonacci saved = fibonacciRepository.find();
-        return new FibonacciResponseDTO(saved.getCount(), saved.getSequence());
+        return new FibonacciResponseDTO(stored.getCount(), stored.getSequence());
     }
 
     // Hàm đệ quy tìm số Fibonacci thứ n: F(0) = 0, F(1) = 1, F(n) = F(n - 1) + F(n - 2)

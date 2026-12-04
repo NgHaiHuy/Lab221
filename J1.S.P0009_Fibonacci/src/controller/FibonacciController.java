@@ -5,10 +5,9 @@ import constants.Message;
 import dto.FibonacciRequestDTO;
 import dto.FibonacciResponseDTO;
 import service.IFibonacciService;
-import utils.Validation;
 import view.IFibonacciView;
 
-// Lớp Controller nhận yêu cầu và điều phối giữa Service với View (SRP & DIP)
+// Lớp Controller nhận yêu cầu và điều phối giữa Service với View (không gọi Validation)
 public class FibonacciController {
 
     // Phụ thuộc vào interface thay vì lớp cụ thể (Dependency Inversion)
@@ -21,14 +20,13 @@ public class FibonacciController {
         this.fibonacciView = fibonacciView;
     }
 
-    // Luồng chính: kiểm tra số lượng -> gọi Service tính -> đẩy kết quả sang View hiển thị
+    // Luồng chính: đóng gói RequestDTO -> gọi Service xử lý -> đẩy kết quả sang View hiển thị
     public void run() {
         try {
-            // Kiểm tra số lượng phần tử hợp lệ rồi đóng gói vào RequestDTO
-            int count = Validation.validatePositiveInteger(Constants.FIBONACCI_COUNT);
-            FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(count);
+            // Đóng gói số lượng phần tử vào RequestDTO, không validate tại Controller
+            FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(Constants.FIBONACCI_COUNT);
 
-            // Gửi yêu cầu sang Service để tính dãy Fibonacci
+            // Gửi yêu cầu sang Service để validate, lưu vào Repository và tính dãy Fibonacci
             FibonacciResponseDTO responseDTO = fibonacciService.generateFibonacci(requestDTO);
             if (responseDTO == null || responseDTO.getSequence() == null || responseDTO.getSequence().isEmpty()) {
                 throw new Exception(Message.EMPTY_SEQUENCE);

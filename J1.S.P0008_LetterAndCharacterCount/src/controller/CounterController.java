@@ -5,10 +5,9 @@ import dto.CounterRequestDTO;
 import dto.CounterResponseDTO;
 import java.util.Scanner;
 import service.CounterService;
-import utils.Validation;
 import view.CounterView;
 
-// Lớp Controller nhận input từ người dùng và điều phối giữa Service với View
+// Lớp Controller chỉ nhận input thô từ người dùng và điều phối giữa Service với View (không gọi Validation)
 public class CounterController {
 
     // Scanner chỉ được dùng trong Controller để nhận dữ liệu từ người dùng
@@ -23,17 +22,17 @@ public class CounterController {
         counterView = new CounterView();
     }
 
-    // Luồng chính: nhận input -> gửi sang Service xử lý -> đẩy kết quả sang View hiển thị
+    // Luồng chính: nhận input thô -> gửi RequestDTO sang Service -> đẩy kết quả sang View hiển thị
     public void run() {
         while (true) {
             try {
                 // Yêu cầu View hiển thị lời nhắc nhập
                 counterView.displayMessage(Message.INPUT_CONTENT);
-                // Đọc và kiểm tra chuỗi người dùng nhập
-                String content = Validation.getString(sc.nextLine());
+                // Đọc chuỗi thô người dùng nhập, không validate tại Controller
+                String rawContent = sc.nextLine();
 
                 // Đóng gói dữ liệu vào RequestDTO và gửi sang Service xử lý
-                CounterRequestDTO requestDTO = new CounterRequestDTO(content);
+                CounterRequestDTO requestDTO = new CounterRequestDTO(rawContent);
                 CounterResponseDTO responseDTO = counterService.countLettersAndCharacters(requestDTO);
                 if (responseDTO == null) {
                     throw new Exception(Message.EMPTY_RESULT);

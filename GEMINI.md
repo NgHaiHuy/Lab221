@@ -7,15 +7,17 @@ Khi viết, sửa hoặc gợi ý code cho các bài tập Java / LAB211 (bao g�
   - **TUYỆT ĐỐI KHÔNG nhận input** (không import/khai báo `Scanner`, không đọc `System.in`, không viết hàm `input*()` trong View).
   - View **chỉ** đảm nhiệm thao tác **output / display**: nhận dữ liệu kết quả qua `setResponseDTO(...)` (hoặc tham số cần in) và hiển thị ra console (`display()`, `displayMenu()`, `displayMessage()`, `displayPrompt()`...).
 - **Controller (`controller/*Controller.java`):**
-  - Là **nơi duy nhất** khởi tạo `Scanner` và đọc dữ liệu người dùng nhập từ bàn phím.
-  - Gọi `utils.Validation` kiểm tra dữ liệu cơ bản, đóng gói đầu vào vào `*RequestDTO`, gọi **`Service`** xử lý, bắt `Exception` để nhờ View in lỗi, và truyền `*ResponseDTO` sang View hiển thị.
+  - Là **nơi duy nhất** khởi tạo `Scanner` và đọc dữ liệu thô người dùng nhập từ bàn phím.
+  - **TUYỆT ĐỐI KHÔNG gọi `utils.Validation` trong `Controller`** (không import/sử dụng `Validation` ở Controller).
+  - Chỉ đóng gói dữ liệu thô vào `*RequestDTO` (hoặc truyền chuỗi input sang `Service`), gọi **`Service`** xử lý, bắt `Exception` để nhờ View in lỗi, và truyền `*ResponseDTO` sang View hiển thị.
   - Không chứa logic tính toán nghiệp vụ và không gọi trực tiếp `Repository` hay `System.out`.
 - **Service (`service/I*Service.java`, `service/*Service.java`):**
-  - Chứa **toàn bộ logic nghiệp vụ / thuật toán / validate nghiệp vụ** (tính toán, sắp xếp, đếm, tìm kiếm nâng cao...).
-  - Nằm giữa `Controller` và `Repository`: nhận `*RequestDTO`, tương tác với `Repository` để lưu/đọc dữ liệu, trả về `*ResponseDTO`.
+  - Là **nơi thực hiện toàn bộ validate đầu vào** (gọi `utils.Validation` để kiểm tra chuỗi rỗng, số, khoảng chọn menu, quy tắc nghiệp vụ...).
+  - Chứa **toàn bộ logic nghiệp vụ / thuật toán** (tính toán, sắp xếp, đếm, tìm kiếm nâng cao...).
+  - **Luồng xử lý dữ liệu bắt buộc:** nhận `*RequestDTO` → validate dữ liệu bằng `utils.Validation` → **lưu dữ liệu từ request vào `Repository` trước** → **lấy dữ liệu từ `Repository` ra để thực hiện tính toán** → cập nhật kết quả (nếu cần) và trả về `*ResponseDTO`.
   - Không dùng `Scanner` và không gọi `System.out`.
 - **Repository (`repository/I*Repository.java`, `repository/*Repository.java`):**
-  - Chứa cấu trúc lưu trữ dữ liệu (`List`, `Map`, mảng...) và các thao tác truy xuất / CRUD cơ bản (`save`, `findAll`, `findById`, `update`, `delete`, `isEmpty`...).
+  - Chứa cấu trúc lưu trữ dữ liệu (`List`, `Map`, mảng...) và các thao tác truy xuất / CRUD cơ bản (`save`, `saveAll`, `find`, `findAll`, `findById`, `update`, `delete`, `clear`, `isEmpty`...).
   - Không chứa logic nghiệp vụ phức tạp, không dùng `Scanner` và không gọi `System.out`.
 - **Model (`model/*.java`):**
   - Chỉ chứa các lớp thực thể (Entity): thuộc tính, constructor, getter/setter, `toString()`.
@@ -35,10 +37,10 @@ Khi viết, sửa hoặc gợi ý code cho các bài tập Java / LAB211 (bao g�
   - `dto`: `*RequestDTO.java`, `*ResponseDTO.java` truyền dữ liệu giữa các tầng.
   - `model`: các lớp thực thể (Entity).
   - `repository`: interface `I*Repository.java` và lớp `*Repository.java` lưu trữ/CRUD dữ liệu.
-  - `service`: interface `I*Service.java` và lớp `*Service.java` xử lý toàn bộ logic nghiệp vụ.
+  - `service`: interface `I*Service.java` và lớp `*Service.java` validate, lưu/đọc qua Repository và xử lý toàn bộ logic nghiệp vụ.
   - `view`: interface `I*View.java` và lớp `*View.java` hiển thị console.
-  - `controller`: lớp nhận input (`Scanner`) và điều phối (`*Controller.java`).
-  - `utils`: `Validation.java` kiểm tra dữ liệu đầu vào.
+  - `controller`: lớp nhận input (`Scanner`) và điều phối (`*Controller.java`) — không gọi `Validation`.
+  - `utils`: `Validation.java` kiểm tra dữ liệu đầu vào (chỉ được gọi từ `Service`).
   - `main`: `Main.java` chỉ khởi tạo các dependency (wiring), tạo Controller và gọi `run()`.
 - Các lớp tiện ích/hằng số (`Constants`, `Message`, `Validation`) khai báo `public final class` với constructor `private`.
 - Viết **comment tiếng Việt ngắn gọn, đơn giản, dễ hiểu** giải thích vai trò từng lớp và từng hàm chính.

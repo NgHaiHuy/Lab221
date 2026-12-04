@@ -1,6 +1,7 @@
 package service;
 
 import constants.Constants;
+import constants.Message;
 import dto.CounterRequestDTO;
 import dto.CounterResponseDTO;
 import java.util.HashMap;
@@ -8,11 +9,12 @@ import java.util.Map;
 import java.util.StringTokenizer;
 import model.TextCounter;
 import repository.CounterRepository;
+import utils.Validation;
 
-// Lớp Service chứa toàn bộ logic nghiệp vụ đếm từ và đếm ký tự
+// Lớp Service validate dữ liệu đầu vào, lưu vào Repository rồi lấy từ Repository ra để tính toán
 public class CounterService {
 
-    // Repository lưu trữ kết quả đếm
+    // Repository lưu trữ dữ liệu và kết quả đếm
     private CounterRepository counterRepository;
 
     // Constructor khởi tạo Repository
@@ -20,18 +22,30 @@ public class CounterService {
         counterRepository = new CounterRepository();
     }
 
-    // Nhận dữ liệu từ Controller, thực hiện đếm, lưu vào Repository và trả về ResponseDTO
-    public CounterResponseDTO countLettersAndCharacters(CounterRequestDTO requestDTO) {
-        String content = requestDTO.getContent();
-        Map<String, Integer> wordCount = countWords(content);
-        Map<Character, Integer> charCount = countCharacters(content);
+    // Validate request -> lưu dữ liệu vào Repository -> lấy từ Repository ra đếm -> trả về ResponseDTO
+    public CounterResponseDTO countLettersAndCharacters(CounterRequestDTO requestDTO) throws Exception {
+        if (requestDTO == null) {
+            throw new Exception(Message.EMPTY_INPUT);
+        }
+        // Kiểm tra dữ liệu đầu vào bằng Validation ngay tại Service
+        String validContent = Validation.getString(requestDTO.getContent());
 
-        // Đóng gói vào Entity và lưu qua Repository
-        TextCounter textCounter = new TextCounter(content, wordCount, charCount);
-        counterRepository.save(textCounter);
+        // Lưu dữ liệu đầu vào từ Request vào Repository trước
+        TextCounter inputData = new TextCounter();
+        inputData.setContent(validContent);
+        counterRepository.save(inputData);
 
-        TextCounter saved = counterRepository.find();
-        return new CounterResponseDTO(saved.getWordCount(), saved.getCharCount());
+        // Lấy dữ liệu từ Repository ra để thực hiện tính toán
+        TextCounter stored = counterRepository.find();
+        Map<String, Integer> wordCount = countWords(stored.getContent());
+        Map<Character, Integer> charCount = countCharacters(stored.getContent());
+
+        // Cập nhật kết quả vào Repository và trả về ResponseDTO
+        stored.setWordCount(wordCount);
+        stored.setCharCount(charCount);
+        counterRepository.save(stored);
+
+        return new CounterResponseDTO(stored.getWordCount(), stored.getCharCount());
     }
 
     // Tách chuỗi thành từng từ bằng StringTokenizer và đếm số lần xuất hiện
