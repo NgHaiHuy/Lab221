@@ -14,7 +14,7 @@ import utils.Validation;
 // Lớp Service validate dữ liệu đầu vào, lưu vào Repository rồi lấy từ Repository ra để tính toán
 public class CounterService {
 
-    // Repository lưu trữ dữ liệu và kết quả đếm
+    // Repository lưu trữ dữ liệu gốc (TextCounter)
     private CounterRepository counterRepository;
 
     // Constructor khởi tạo Repository
@@ -30,22 +30,16 @@ public class CounterService {
         // Kiểm tra dữ liệu đầu vào bằng Validation ngay tại Service
         String validContent = Validation.getString(requestDTO.getContent());
 
-        // Lưu dữ liệu đầu vào từ Request vào Repository trước
-        TextCounter inputData = new TextCounter();
-        inputData.setContent(validContent);
-        counterRepository.save(inputData);
+        // Lưu dữ liệu gốc từ Request vào Repository trước
+        counterRepository.save(new TextCounter(validContent));
 
         // Lấy dữ liệu từ Repository ra để thực hiện tính toán
         TextCounter stored = counterRepository.find();
         Map<String, Integer> wordCount = countWords(stored.getContent());
         Map<Character, Integer> charCount = countCharacters(stored.getContent());
 
-        // Cập nhật kết quả vào Repository và trả về ResponseDTO
-        stored.setWordCount(wordCount);
-        stored.setCharCount(charCount);
-        counterRepository.save(stored);
-
-        return new CounterResponseDTO(stored.getWordCount(), stored.getCharCount());
+        // Đóng gói kết quả đếm vào ResponseDTO trả về cho Controller và View
+        return new CounterResponseDTO(wordCount, charCount);
     }
 
     // Tách chuỗi thành từng từ bằng StringTokenizer và đếm số lần xuất hiện
