@@ -1,6 +1,6 @@
 package dto;
 
-// Đối tượng đóng gói dữ liệu đầu vào truyền từ Controller sang Service
+// Đối tượng đóng gói dữ liệu đầu vào truyền từ Main qua Controller sang Service
 public class PersonRequestDTO {
 
     // Thông tin người dùng nhập từ bàn phím

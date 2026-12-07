@@ -1,6 +1,5 @@
 package service;
 
-import constants.Constants;
 import constants.Message;
 import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
@@ -8,7 +7,7 @@ import model.Person;
 import repository.IPersonRepository;
 import utils.Validation;
 
-// Lớp Service thực hiện toàn bộ validate, lưu dữ liệu vào Repository và lấy từ Repository ra để sắp xếp (SRP, OCP, DIP)
+// Lớp Service validate lần 2 qua Validation, lưu vào Repository rồi lấy từ Repository ra sắp xếp (SRP, OCP, DIP)
 public class PersonService implements IPersonService {
 
     // Phụ thuộc vào interface IPersonRepository thay vì lớp cụ thể (DIP)
@@ -19,25 +18,13 @@ public class PersonService implements IPersonService {
         this.personRepository = personRepository;
     }
 
-    // Kiểm tra lựa chọn menu nằm trong khoảng cho phép
-    @Override
-    public int validateMenuChoice(String rawChoice) throws Exception {
-        return Validation.getChoice(rawChoice, Constants.MIN_CHOICE, Constants.MAX_CHOICE);
-    }
-
-    // Kiểm tra chuỗi nhập vào không được rỗng
-    @Override
-    public String validateText(String rawText) throws Exception {
-        return Validation.getString(rawText);
-    }
-
     // Xóa dữ liệu cũ trong Repository trước khi nhập danh sách Person mới
     @Override
     public void resetPersons() {
         personRepository.clear();
     }
 
-    // Hàm tạo đối tượng Person theo đúng chữ ký đề bài, tự kiểm tra và ném Exception nếu dữ liệu lỗi
+    // Hàm tạo đối tượng Person theo đúng chữ ký đề bài, validate lần 2 qua utils.Validation
     @Override
     public Person inputPersonInfo(String name, String address, String sSalary) throws Exception {
         String validName = Validation.getString(name);
@@ -46,7 +33,7 @@ public class PersonService implements IPersonService {
         return new Person(validName, validAddress, salary);
     }
 
-    // Validate dữ liệu từ RequestDTO rồi lưu trực tiếp vào Repository
+    // Validate lần 2 dữ liệu từ RequestDTO rồi lưu trực tiếp vào Repository
     @Override
     public void addPerson(PersonRequestDTO requestDTO) throws Exception {
         if (requestDTO == null) {

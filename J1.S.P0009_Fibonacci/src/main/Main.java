@@ -1,14 +1,17 @@
 package main;
 
+import constants.Constants;
 import controller.FibonacciController;
+import dto.FibonacciRequestDTO;
 import repository.FibonacciRepository;
 import repository.IFibonacciRepository;
 import service.FibonacciService;
 import service.IFibonacciService;
+import utils.Validation;
 import view.FibonacciView;
 import view.IFibonacciView;
 
-// Điểm bắt đầu của chương trình, thực hiện khởi tạo và lắp ghép các tầng (Wiring / DI)
+// Điểm bắt đầu chương trình: wiring dependency, validate đầu vào lần 1 và gọi Controller
 public class Main {
 
     public static void main(String[] args) {
@@ -18,7 +21,15 @@ public class Main {
         IFibonacciView view = new FibonacciView();
         FibonacciController controller = new FibonacciController(service, view);
 
-        // Chạy chương trình
-        controller.run();
+        try {
+            // Validate lần 1 ngay tại Main qua utils.Validation
+            int count = Validation.validatePositiveInteger(Constants.FIBONACCI_COUNT);
+            FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(count);
+
+            // Truyền RequestDTO sang Controller để xử lý và hiển thị
+            controller.displayFibonacci(requestDTO);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 }

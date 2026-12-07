@@ -11,7 +11,7 @@ import model.Fibonacci;
 import repository.IFibonacciRepository;
 import utils.Validation;
 
-// Lớp Service validate yêu cầu, lưu vào Repository rồi lấy từ Repository ra để tính Fibonacci (SRP, OCP, DIP)
+// Lớp Service validate lần 2 qua Validation, lưu vào Repository rồi lấy từ Repository ra để tính Fibonacci (SRP, OCP, DIP)
 public class FibonacciService implements IFibonacciService {
 
     // Phụ thuộc vào interface IFibonacciRepository thay vì lớp cụ thể (DIP)
@@ -22,19 +22,17 @@ public class FibonacciService implements IFibonacciService {
         this.fibonacciRepository = fibonacciRepository;
     }
 
-    // Validate request -> lưu dữ liệu vào Repository -> lấy từ Repository ra tính -> trả về ResponseDTO
+    // Validate lần 2 -> lưu dữ liệu gốc vào Repository -> lấy từ Repository ra tính -> trả về ResponseDTO
     @Override
     public FibonacciResponseDTO generateFibonacci(FibonacciRequestDTO requestDTO) throws Exception {
         if (requestDTO == null) {
             throw new Exception(Message.POSITIVE_NUMBER);
         }
-        // Kiểm tra số lượng phần tử hợp lệ ngay tại Service
+        // Validate lần 2 ngay tại Service qua utils.Validation
         int validCount = Validation.validatePositiveInteger(requestDTO.getCount());
 
-        // Lưu dữ liệu đầu vào từ Request vào Repository trước
-        Fibonacci inputData = new Fibonacci();
-        inputData.setCount(validCount);
-        fibonacciRepository.save(inputData);
+        // Lưu dữ liệu gốc (count) từ Request vào Repository trước
+        fibonacciRepository.save(new Fibonacci(validCount));
 
         // Lấy dữ liệu từ Repository ra để thực hiện tính toán
         Fibonacci stored = fibonacciRepository.find();
@@ -50,11 +48,8 @@ public class FibonacciService implements IFibonacciService {
             sequence.add(findFibonacci(i, memo));
         }
 
-        // Cập nhật kết quả vào Repository và trả về ResponseDTO
-        stored.setSequence(sequence);
-        fibonacciRepository.save(stored);
-
-        return new FibonacciResponseDTO(stored.getCount(), stored.getSequence());
+        // Đóng gói kết quả dãy số vào ResponseDTO trả về cho Controller và View
+        return new FibonacciResponseDTO(count, sequence);
     }
 
     // Hàm đệ quy tìm số Fibonacci thứ n: F(0) = 0, F(1) = 1, F(n) = F(n - 1) + F(n - 2)
