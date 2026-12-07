@@ -23,8 +23,8 @@ public class PersonController {
         personService.resetPersons();
     }
 
-    // Nhận RequestDTO từ Main và gửi sang Service để validate lần 2 rồi lưu vào Repository
-    public void addPerson(PersonRequestDTO requestDTO) throws Exception {
+    // Nhận RequestDTO từ Main và gửi sang Service để lưu vào Repository
+    public void addPerson(PersonRequestDTO requestDTO) {
         personService.addPerson(requestDTO);
     }
 

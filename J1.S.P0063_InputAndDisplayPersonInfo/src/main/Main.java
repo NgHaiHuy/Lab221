@@ -13,7 +13,7 @@ import utils.Validation;
 import view.IPersonView;
 import view.PersonView;
 
-// Điểm bắt đầu chương trình: wiring dependency, nhận input bằng Scanner, validate lần 1 và gọi Controller
+// Điểm bắt đầu chương trình: wiring dependency, nhận input bằng Scanner, validate và gọi Controller
 public class Main {
 
     public static void main(String[] args) {
@@ -56,7 +56,7 @@ public class Main {
         System.out.println(Message.MENU_OPTION_3);
     }
 
-    // Đọc và validate lần 1 lựa chọn menu (1 - 3) qua utils.Validation
+    // Đọc và kiểm tra lựa chọn menu (1 - 3) qua utils.Validation
     private static int inputMenuChoice(Scanner sc) {
         while (true) {
             try {
@@ -68,7 +68,7 @@ public class Main {
         }
     }
 
-    // Chức năng 1: Nhập thông tin cho 3 Person, validate lần 1 tại Main rồi gửi RequestDTO sang Controller
+    // Chức năng 1: Nhập thông tin cho 3 Person, kiểm tra hợp lệ tại Main rồi gửi RequestDTO sang Controller
     private static void handleInputPersons(Scanner sc, PersonController controller) {
         controller.resetPersons();
 
@@ -83,7 +83,7 @@ public class Main {
                 try {
                     System.out.print(Message.INPUT_SALARY);
                     String sSalary = sc.nextLine();
-                    // Validate lần 1 ngay tại Main qua utils.Validation
+                    // Kiểm tra lương hợp lệ ngay tại Main qua utils.Validation
                     Validation.validateSalary(sSalary);
 
                     PersonRequestDTO requestDTO = new PersonRequestDTO(name, address, sSalary);
@@ -96,7 +96,7 @@ public class Main {
         }
     }
 
-    // Hàm phụ đọc và validate lần 1 chuỗi không rỗng (dùng cho name và address)
+    // Hàm phụ đọc và kiểm tra chuỗi không rỗng (dùng cho name và address)
     private static String inputNonEmptyText(Scanner sc, String prompt) {
         while (true) {
             try {

@@ -5,9 +5,8 @@ import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
 import model.Person;
 import repository.IPersonRepository;
-import utils.Validation;
 
-// Lớp Service validate lần 2 qua Validation, lưu vào Repository rồi lấy từ Repository ra sắp xếp (SRP, OCP, DIP)
+// Lớp Service lưu dữ liệu từ Request vào Repository rồi lấy từ Repository ra sắp xếp (SRP, OCP, DIP)
 public class PersonService implements IPersonService {
 
     // Phụ thuộc vào interface IPersonRepository thay vì lớp cụ thể (DIP)
@@ -24,21 +23,16 @@ public class PersonService implements IPersonService {
         personRepository.clear();
     }
 
-    // Hàm tạo đối tượng Person theo đúng chữ ký đề bài, validate lần 2 qua utils.Validation
+    // Hàm tạo đối tượng Person theo đúng chữ ký đề bài (dữ liệu đã được validate tại Main)
     @Override
-    public Person inputPersonInfo(String name, String address, String sSalary) throws Exception {
-        String validName = Validation.getString(name);
-        String validAddress = Validation.getString(address);
-        double salary = Validation.validateSalary(sSalary);
-        return new Person(validName, validAddress, salary);
+    public Person inputPersonInfo(String name, String address, String sSalary) {
+        double salary = Double.parseDouble(sSalary.trim());
+        return new Person(name, address, salary);
     }
 
-    // Validate lần 2 dữ liệu từ RequestDTO rồi lưu trực tiếp vào Repository
+    // Tạo Person từ RequestDTO rồi lưu trực tiếp vào Repository
     @Override
-    public void addPerson(PersonRequestDTO requestDTO) throws Exception {
-        if (requestDTO == null) {
-            throw new Exception(Message.EMPTY_INPUT);
-        }
+    public void addPerson(PersonRequestDTO requestDTO) {
         Person person = inputPersonInfo(requestDTO.getName(), requestDTO.getAddress(), requestDTO.getSSalary());
         personRepository.save(person);
     }

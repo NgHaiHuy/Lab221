@@ -1,7 +1,6 @@
 package service;
 
 import constants.Constants;
-import constants.Message;
 import dto.FibonacciRequestDTO;
 import dto.FibonacciResponseDTO;
 import java.util.ArrayList;
@@ -9,9 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 import model.Fibonacci;
 import repository.IFibonacciRepository;
-import utils.Validation;
 
-// Lớp Service validate lần 2 qua Validation, lưu vào Repository rồi lấy từ Repository ra để tính Fibonacci (SRP, OCP, DIP)
+// Lớp Service lưu dữ liệu từ Request vào Repository rồi lấy từ Repository ra để tính Fibonacci (SRP, OCP, DIP)
 public class FibonacciService implements IFibonacciService {
 
     // Phụ thuộc vào interface IFibonacciRepository thay vì lớp cụ thể (DIP)
@@ -22,17 +20,11 @@ public class FibonacciService implements IFibonacciService {
         this.fibonacciRepository = fibonacciRepository;
     }
 
-    // Validate lần 2 -> lưu dữ liệu gốc vào Repository -> lấy từ Repository ra tính -> trả về ResponseDTO
+    // Lưu dữ liệu gốc vào Repository -> lấy từ Repository ra tính -> trả về ResponseDTO
     @Override
-    public FibonacciResponseDTO generateFibonacci(FibonacciRequestDTO requestDTO) throws Exception {
-        if (requestDTO == null) {
-            throw new Exception(Message.POSITIVE_NUMBER);
-        }
-        // Validate lần 2 ngay tại Service qua utils.Validation
-        int validCount = Validation.validatePositiveInteger(requestDTO.getCount());
-
+    public FibonacciResponseDTO generateFibonacci(FibonacciRequestDTO requestDTO) {
         // Lưu dữ liệu gốc (count) từ Request vào Repository trước
-        fibonacciRepository.save(new Fibonacci(validCount));
+        fibonacciRepository.save(new Fibonacci(requestDTO.getCount()));
 
         // Lấy dữ liệu từ Repository ra để thực hiện tính toán
         Fibonacci stored = fibonacciRepository.find();

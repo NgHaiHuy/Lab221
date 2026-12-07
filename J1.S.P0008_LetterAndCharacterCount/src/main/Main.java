@@ -6,7 +6,7 @@ import dto.CounterRequestDTO;
 import java.util.Scanner;
 import utils.Validation;
 
-// Điểm bắt đầu chương trình: nhận input từ bàn phím, validate lần 1 và gọi Controller
+// Điểm bắt đầu chương trình: nhận input từ bàn phím, validate và gọi Controller
 public class Main {
 
     public static void main(String[] args) {
@@ -17,7 +17,7 @@ public class Main {
             try {
                 // Hiển thị lời nhắc và đọc chuỗi người dùng nhập
                 System.out.println(Message.INPUT_CONTENT);
-                // Validate lần 1 ngay tại Main qua utils.Validation
+                // Kiểm tra chuỗi hợp lệ ngay tại Main qua utils.Validation
                 String content = Validation.getString(sc.nextLine());
 
                 // Đóng gói vào RequestDTO và gửi sang Controller xử lý

@@ -11,7 +11,7 @@ import utils.Validation;
 import view.FibonacciView;
 import view.IFibonacciView;
 
-// Điểm bắt đầu chương trình: wiring dependency, validate đầu vào lần 1 và gọi Controller
+// Điểm bắt đầu chương trình: wiring dependency, validate đầu vào và gọi Controller
 public class Main {
 
     public static void main(String[] args) {
@@ -22,7 +22,7 @@ public class Main {
         FibonacciController controller = new FibonacciController(service, view);
 
         try {
-            // Validate lần 1 ngay tại Main qua utils.Validation
+            // Kiểm tra số lượng phần tử hợp lệ ngay tại Main qua utils.Validation
             int count = Validation.validatePositiveInteger(Constants.FIBONACCI_COUNT);
             FibonacciRequestDTO requestDTO = new FibonacciRequestDTO(count);
 

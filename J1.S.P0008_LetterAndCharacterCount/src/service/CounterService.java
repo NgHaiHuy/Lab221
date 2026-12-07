@@ -1,7 +1,6 @@
 package service;
 
 import constants.Constants;
-import constants.Message;
 import dto.CounterRequestDTO;
 import dto.CounterResponseDTO;
 import java.util.HashMap;
@@ -9,9 +8,8 @@ import java.util.Map;
 import java.util.StringTokenizer;
 import model.TextCounter;
 import repository.CounterRepository;
-import utils.Validation;
 
-// Lớp Service validate dữ liệu đầu vào, lưu vào Repository rồi lấy từ Repository ra để tính toán
+// Lớp Service lưu dữ liệu từ Request vào Repository rồi lấy từ Repository ra để tính toán
 public class CounterService {
 
     // Repository lưu trữ dữ liệu gốc (TextCounter)
@@ -22,16 +20,10 @@ public class CounterService {
         counterRepository = new CounterRepository();
     }
 
-    // Validate request -> lưu dữ liệu vào Repository -> lấy từ Repository ra đếm -> trả về ResponseDTO
-    public CounterResponseDTO countLettersAndCharacters(CounterRequestDTO requestDTO) throws Exception {
-        if (requestDTO == null) {
-            throw new Exception(Message.EMPTY_INPUT);
-        }
-        // Kiểm tra dữ liệu đầu vào bằng Validation ngay tại Service
-        String validContent = Validation.getString(requestDTO.getContent());
-
+    // Lưu dữ liệu từ Request vào Repository -> lấy từ Repository ra đếm -> trả về ResponseDTO
+    public CounterResponseDTO countLettersAndCharacters(CounterRequestDTO requestDTO) {
         // Lưu dữ liệu gốc từ Request vào Repository trước
-        counterRepository.save(new TextCounter(validContent));
+        counterRepository.save(new TextCounter(requestDTO.getContent()));
 
         // Lấy dữ liệu từ Repository ra để thực hiện tính toán
         TextCounter stored = counterRepository.find();
