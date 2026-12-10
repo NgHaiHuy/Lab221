@@ -4,27 +4,23 @@ import constants.Message;
 import dto.CounterRequestDTO;
 import dto.CounterResponseDTO;
 import service.CounterService;
-import view.CounterView;
 
-// Lớp Controller chỉ điều phối dữ liệu giữa Service và View (không dùng Scanner, không gọi Validation)
+// Lớp Controller chỉ điều phối gọi Service và trả kết quả về Main (không Scanner, không Validation, không View/System.out)
 public class CounterController {
 
     private CounterService counterService;
-    private CounterView counterView;
 
-    // Constructor khởi tạo Service và View
+    // Constructor khởi tạo Service
     public CounterController() {
         counterService = new CounterService();
-        counterView = new CounterView();
     }
 
-    // Nhận RequestDTO từ Main -> gọi Service xử lý -> đẩy kết quả sang View hiển thị
-    public void countText(CounterRequestDTO requestDTO) throws Exception {
+    // Nhận RequestDTO từ Main -> gọi Service xử lý -> trả CounterResponseDTO về cho Main hiển thị
+    public CounterResponseDTO countText(CounterRequestDTO requestDTO) throws Exception {
         CounterResponseDTO responseDTO = counterService.countLettersAndCharacters(requestDTO);
         if (responseDTO == null) {
             throw new Exception(Message.EMPTY_RESULT);
         }
-        counterView.setResponseDTO(responseDTO);
-        counterView.display();
+        return responseDTO;
     }
 }

@@ -4,6 +4,8 @@ import constants.Constants;
 import constants.Message;
 import controller.TaskController;
 import dto.TaskRequestDTO;
+import dto.TaskResponseDTO;
+import java.util.List;
 import java.util.Scanner;
 import repository.ITaskRepository;
 import repository.TaskRepository;
@@ -13,15 +15,15 @@ import utils.Validation;
 import view.ITaskView;
 import view.TaskView;
 
-// Điểm bắt đầu chương trình: wiring dependency, giữ Scanner, chạy Menu, gọi Validation và truyền RequestDTO sang Controller
+// Điểm bắt đầu chương trình: wiring dependency, giữ Scanner, chạy Menu, gọi Validation, gọi Controller và đẩy kết quả sang View
 public class Main {
 
     public static void main(String[] args) {
-        // Khởi tạo Repository, Service, View và tiêm phụ thuộc vào Controller (Wiring / DI)
+        // Khởi tạo Repository, Service, Controller và View (Wiring / DI)
         ITaskRepository repository = new TaskRepository();
         ITaskService service = new TaskService(repository);
+        TaskController controller = new TaskController(service);
         ITaskView view = new TaskView();
-        TaskController controller = new TaskController(service, view);
 
         // Scanner chỉ được khởi tạo và sử dụng trong Main
         Scanner sc = new Scanner(System.in);
@@ -32,16 +34,16 @@ public class Main {
 
             switch (choice) {
                 case Constants.CHOICE_ADD:
-                    handleAddTask(sc, controller);
+                    handleAddTask(sc, controller, view);
                     break;
                 case Constants.CHOICE_DELETE:
-                    handleDeleteTask(sc, controller);
+                    handleDeleteTask(sc, controller, view);
                     break;
                 case Constants.CHOICE_DISPLAY:
-                    handleDisplayTasks(controller);
+                    handleDisplayTasks(controller, view);
                     break;
                 case Constants.CHOICE_EXIT:
-                    System.out.println(Message.EXIT_MESSAGE);
+                    view.displayMessage(Message.EXIT_MESSAGE);
                     return;
             }
         }
@@ -59,8 +61,8 @@ public class Main {
         }
     }
 
-    // Chức năng 1: Nhập và validate toàn bộ thông tin Task rồi đóng gói RequestDTO gửi sang Controller
-    private static void handleAddTask(Scanner sc, TaskController controller) {
+    // Chức năng 1: Nhập và validate thông tin Task, gọi Controller lưu rồi nhờ View thông báo kết quả
+    private static void handleAddTask(Scanner sc, TaskController controller, ITaskView view) {
         System.out.println(Message.ADD_TASK_TITLE);
 
         String requirementName = inputNonEmptyString(sc, Message.INPUT_REQUIREMENT_NAME);
@@ -74,14 +76,15 @@ public class Main {
         try {
             TaskRequestDTO requestDTO = new TaskRequestDTO(
                     taskTypeId, requirementName, date, planFrom, planTo, assignee, reviewer);
-            controller.addTask(requestDTO);
+            int createdId = controller.addTask(requestDTO);
+            view.displayMessage(String.format(Message.ADD_SUCCESS, createdId));
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
     }
 
-    // Chức năng 2: Kiểm tra danh sách rỗng trước, sau đó nhập ID cần xóa và gửi RequestDTO sang Controller
-    private static void handleDeleteTask(Scanner sc, TaskController controller) {
+    // Chức năng 2: Kiểm tra danh sách rỗng trước, nhập ID cần xóa, gọi Controller xóa rồi nhờ View thông báo
+    private static void handleDeleteTask(Scanner sc, TaskController controller, ITaskView view) {
         System.out.println(Message.DELETE_TASK_TITLE);
         if (controller.isTaskListEmpty()) {
             System.out.println(Message.EMPTY_TASK_LIST);
@@ -92,15 +95,18 @@ public class Main {
         try {
             TaskRequestDTO requestDTO = new TaskRequestDTO(id);
             controller.deleteTask(requestDTO);
+            view.displayMessage(Message.DELETE_SUCCESS);
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
     }
 
-    // Chức năng 3: Yêu cầu Controller lấy và hiển thị danh sách Task
-    private static void handleDisplayTasks(TaskController controller) {
+    // Chức năng 3: Gọi Controller lấy danh sách Task rồi truyền sang View hiển thị
+    private static void handleDisplayTasks(TaskController controller, ITaskView view) {
         try {
-            controller.displayTasks();
+            List<TaskResponseDTO> taskList = controller.getDisplayTasks();
+            view.setTaskList(taskList);
+            view.display();
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

@@ -3,19 +3,16 @@ package controller;
 import dto.PersonRequestDTO;
 import dto.PersonResponseDTO;
 import service.IPersonService;
-import view.IPersonView;
 
-// Lớp Controller chỉ điều phối dữ liệu giữa Service và View (không dùng Scanner, không gọi Validation)
+// Lớp Controller chỉ điều phối gọi Service và trả kết quả về Main (không Scanner, không Validation, không View/System.out)
 public class PersonController {
 
-    // Phụ thuộc vào interface thay vì lớp cụ thể (Dependency Inversion)
+    // Phụ thuộc vào interface IPersonService thay vì lớp cụ thể (Dependency Inversion)
     private final IPersonService personService;
-    private final IPersonView personView;
 
-    // Tiêm IPersonService và IPersonView qua constructor (Constructor Injection)
-    public PersonController(IPersonService personService, IPersonView personView) {
+    // Tiêm IPersonService qua constructor (Constructor Injection)
+    public PersonController(IPersonService personService) {
         this.personService = personService;
-        this.personView = personView;
     }
 
     // Xóa danh sách cũ trước khi nhập đợt 3 Person mới
@@ -28,10 +25,8 @@ public class PersonController {
         personService.addPerson(requestDTO);
     }
 
-    // Gọi Service lấy dữ liệu từ Repository, sắp xếp tăng dần theo lương rồi đẩy sang View hiển thị
-    public void displaySortedPersons() throws Exception {
-        PersonResponseDTO responseDTO = personService.getSortedPersonsResponse();
-        personView.setResponseDTO(responseDTO);
-        personView.display();
+    // Gọi Service lấy dữ liệu từ Repository, sắp xếp tăng dần theo lương rồi trả ResponseDTO về Main
+    public PersonResponseDTO getSortedPersons() throws Exception {
+        return personService.getSortedPersonsResponse();
     }
 }

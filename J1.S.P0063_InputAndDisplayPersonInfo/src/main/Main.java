@@ -4,6 +4,7 @@ import constants.Constants;
 import constants.Message;
 import controller.PersonController;
 import dto.PersonRequestDTO;
+import dto.PersonResponseDTO;
 import java.util.Scanner;
 import repository.IPersonRepository;
 import repository.PersonRepository;
@@ -13,21 +14,21 @@ import utils.Validation;
 import view.IPersonView;
 import view.PersonView;
 
-// Điểm bắt đầu chương trình: wiring dependency, nhận input bằng Scanner, validate và gọi Controller
+// Điểm bắt đầu chương trình: wiring dependency, nhận input bằng Scanner, validate, gọi Controller rồi đưa kết quả sang View
 public class Main {
 
     public static void main(String[] args) {
-        // Khởi tạo Repository, Service, View và tiêm phụ thuộc vào Controller
+        // Khởi tạo Repository, Service, Controller và View (Wiring / DI)
         IPersonRepository repository = new PersonRepository();
         IPersonService service = new PersonService(repository);
+        PersonController controller = new PersonController(service);
         IPersonView view = new PersonView();
-        PersonController controller = new PersonController(service, view);
 
         // Scanner chỉ được khởi tạo và sử dụng trong Main
         Scanner sc = new Scanner(System.in);
 
         while (true) {
-            displayMenu();
+            view.displayMenu();
             int choice = inputMenuChoice(sc);
 
             switch (choice) {
@@ -36,24 +37,18 @@ public class Main {
                     break;
                 case Constants.CHOICE_DISPLAY:
                     try {
-                        controller.displaySortedPersons();
+                        PersonResponseDTO responseDTO = controller.getSortedPersons();
+                        view.setResponseDTO(responseDTO);
+                        view.display();
                     } catch (Exception e) {
                         System.out.println(e.getMessage());
                     }
                     break;
                 case Constants.CHOICE_EXIT:
-                    System.out.println(Message.EXIT_MESSAGE);
+                    view.displayMessage(Message.EXIT_MESSAGE);
                     return;
             }
         }
-    }
-
-    // Hiển thị menu 3 lựa chọn
-    private static void displayMenu() {
-        System.out.println(Message.PROGRAM_HEADER);
-        System.out.println(Message.MENU_OPTION_1);
-        System.out.println(Message.MENU_OPTION_2);
-        System.out.println(Message.MENU_OPTION_3);
     }
 
     // Đọc và kiểm tra lựa chọn menu (1 - 3) qua utils.Validation
