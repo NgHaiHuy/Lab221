@@ -71,16 +71,24 @@ public class Main {
         String assignee = inputNonEmptyString(sc, Message.INPUT_ASSIGNEE);
         String reviewer = inputNonEmptyString(sc, Message.INPUT_REVIEWER);
 
-        TaskRequestDTO requestDTO = new TaskRequestDTO(
-                taskTypeId, requirementName, date, planFrom, planTo, assignee, reviewer);
-        controller.addTask(requestDTO);
+        try {
+            TaskRequestDTO requestDTO = new TaskRequestDTO(
+                    taskTypeId, requirementName, date, planFrom, planTo, assignee, reviewer);
+            controller.addTask(requestDTO);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 
-    // Chức năng 2: Nhập và validate ID cần xóa rồi đóng gói RequestDTO gửi sang Controller
+    // Chức năng 2: Kiểm tra danh sách rỗng trước, sau đó nhập ID cần xóa và gửi RequestDTO sang Controller
     private static void handleDeleteTask(Scanner sc, TaskController controller) {
         System.out.println(Message.DELETE_TASK_TITLE);
-        int id = inputPositiveId(sc);
+        if (controller.isTaskListEmpty()) {
+            System.out.println(Message.EMPTY_TASK_LIST);
+            return;
+        }
 
+        int id = inputPositiveId(sc);
         try {
             TaskRequestDTO requestDTO = new TaskRequestDTO(id);
             controller.deleteTask(requestDTO);

@@ -22,6 +22,9 @@ public final class Constants {
     // Định dạng ngày hợp lệ theo đề bài
     public static final String DATE_FORMAT = "dd-MM-yyyy";
 
+    // Biểu thức kiểm tra số thực dương (chặn hậu tố chữ như 9.5f, 8.0d)
+    public static final String DECIMAL_REGEX = "^\\d+(\\.\\d+)?$";
+
     // Khoảng thời gian làm việc hợp lệ (8.0 -> 17.5, bước nhảy 0.5)
     public static final double MIN_PLAN_FROM = 8.0;
     public static final double MAX_PLAN_FROM = 17.0;

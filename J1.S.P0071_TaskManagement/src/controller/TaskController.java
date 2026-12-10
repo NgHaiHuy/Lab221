@@ -21,7 +21,7 @@ public class TaskController {
     }
 
     // Chức năng 1: Nhận RequestDTO từ Main -> gọi Service thêm vào Repository -> thông báo qua View
-    public void addTask(TaskRequestDTO requestDTO) {
+    public void addTask(TaskRequestDTO requestDTO) throws Exception {
         int createdId = taskService.addTask(requestDTO);
         taskView.displayMessage(String.format(Message.ADD_SUCCESS, createdId));
     }
@@ -37,5 +37,10 @@ public class TaskController {
         List<TaskResponseDTO> taskList = taskService.getDisplayTasks();
         taskView.setTaskList(taskList);
         taskView.display();
+    }
+
+    // Kiểm tra danh sách Task hiện tại có đang rỗng hay không
+    public boolean isTaskListEmpty() {
+        return taskService.isEmpty();
     }
 }

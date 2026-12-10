@@ -1,6 +1,7 @@
 package dto;
 
 import constants.Message;
+import java.util.Locale;
 
 // Đối tượng đóng gói dữ liệu hiển thị của một Task trả về từ Service sang Controller và View
 public class TaskResponseDTO {
@@ -87,10 +88,10 @@ public class TaskResponseDTO {
         this.reviewer = reviewer;
     }
 
-    // Định dạng một dòng thông tin Task thẳng cột để View in ra console
+    // Định dạng một dòng thông tin Task thẳng cột (dùng Locale.US để luôn hiển thị dấu chấm 8.0)
     @Override
     public String toString() {
-        return String.format(Message.TASK_ROW_FORMAT,
+        return String.format(Locale.US, Message.TASK_ROW_FORMAT,
                 id, requirementName, taskTypeName, date, time, assignee, reviewer);
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 import model.Task;
 import repository.ITaskRepository;
 
-// Lớp Service xử lý toàn bộ nghiệp vụ thêm, xóa, sắp xếp và tính toán Task (SRP, OCP, DIP)
+// Lớp Service xử lý toàn bộ nghiệp vụ thêm, xóa, kiểm tra trùng lịch, sắp xếp và tính toán Task (SRP, OCP, DIP)
 public class TaskService implements ITaskService {
 
     // Phụ thuộc vào interface ITaskRepository thay vì lớp cụ thể (DIP)
@@ -22,16 +22,21 @@ public class TaskService implements ITaskService {
         this.taskRepository = taskRepository;
     }
 
-    // Tạo ID tự tăng (ID last task + 1), lưu Task vào Repository và trả về ID vừa tạo
+    // Kiểm tra trùng lịch của Assignee trong cùng Date, tạo ID tăng dần và lưu Task vào Repository
     @Override
     public int addTask(String requirementName, String assignee, String reviewer,
-            String taskTypeID, String date, String planFrom, String planTo) {
-        int nextId = taskRepository.getLastId() + Constants.ID_STEP;
+            String taskTypeID, String date, String planFrom, String planTo) throws Exception {
         int typeId = Integer.parseInt(taskTypeID.trim());
         double from = Double.parseDouble(planFrom.trim());
         double to = Double.parseDouble(planTo.trim());
 
-        // Lưu dữ liệu gốc của Task vào Repository
+        // Kiểm tra nghiệp vụ: cùng Assignee và cùng Date không được chồng khung giờ
+        if (isOverlapping(assignee, date, from, to)) {
+            throw new Exception(Message.TASK_OVERLAP);
+        }
+
+        // Cấp ID tự tăng không trùng lại ID đã xóa và lưu dữ liệu gốc vào Repository
+        int nextId = taskRepository.getLastId() + Constants.ID_STEP;
         Task task = new Task(nextId, typeId, requirementName, date, from, to, assignee, reviewer);
         taskRepository.save(task);
         return nextId;
@@ -39,7 +44,7 @@ public class TaskService implements ITaskService {
 
     // Quá tải nhận RequestDTO từ Controller rồi chuyển sang hàm addTask chuẩn đề bài
     @Override
-    public int addTask(TaskRequestDTO requestDTO) {
+    public int addTask(TaskRequestDTO requestDTO) throws Exception {
         return addTask(
                 requestDTO.getRequirementName(),
                 requestDTO.getAssignee(),
@@ -102,5 +107,25 @@ public class TaskService implements ITaskService {
             ));
         }
         return responseList;
+    }
+
+    // Kiểm tra kho dữ liệu có đang rỗng hay không
+    @Override
+    public boolean isEmpty() {
+        return taskRepository.isEmpty();
+    }
+
+    // Kiểm tra xem Assignee có đang bị trùng khung giờ với Task nào cùng ngày trong Repository không
+    private boolean isOverlapping(String assignee, String date, double planFrom, double planTo) {
+        List<Task> existingTasks = taskRepository.findAll();
+        for (Task existing : existingTasks) {
+            boolean sameAssignee = existing.getAssignee().equalsIgnoreCase(assignee);
+            boolean sameDate = existing.getDate().equals(date);
+            boolean timeOverlap = planFrom < existing.getPlanTo() && planTo > existing.getPlanFrom();
+            if (sameAssignee && sameDate && timeOverlap) {
+                return true;
+            }
+        }
+        return false;
     }
 }

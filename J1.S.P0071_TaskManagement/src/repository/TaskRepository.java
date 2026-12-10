@@ -11,17 +11,23 @@ public class TaskRepository implements ITaskRepository {
 
     // Danh sách lưu trữ các Task
     private final List<Task> tasks;
+    // Bộ đếm ID tăng dần liên tục, không bao giờ cấp lại ID đã xóa
+    private int lastId;
 
-    // Constructor khởi tạo danh sách rỗng
+    // Constructor khởi tạo danh sách rỗng và bộ đếm ID ban đầu
     public TaskRepository() {
         this.tasks = new ArrayList<>();
+        this.lastId = Constants.INITIAL_LAST_ID;
     }
 
-    // Lưu thêm một Task vào danh sách
+    // Lưu thêm một Task vào danh sách và cập nhật ID lớn nhất đã cấp
     @Override
     public void save(Task task) {
         if (task != null) {
             tasks.add(task);
+            if (task.getId() > lastId) {
+                lastId = task.getId();
+            }
         }
     }
 
@@ -55,13 +61,10 @@ public class TaskRepository implements ITaskRepository {
         return false;
     }
 
-    // Lấy ID của Task cuối cùng để tính ID mới = ID last task + 1
+    // Lấy ID gần nhất đã cấp (không giảm khi xóa để tránh cấp trùng ID cũ)
     @Override
     public int getLastId() {
-        if (tasks.isEmpty()) {
-            return Constants.INITIAL_LAST_ID;
-        }
-        return tasks.get(tasks.size() - 1).getId();
+        return lastId;
     }
 
     // Kiểm tra danh sách Task có đang rỗng hay không

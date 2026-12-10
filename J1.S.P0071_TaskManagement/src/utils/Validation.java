@@ -5,6 +5,7 @@ import constants.Message;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 // Lớp tiện ích kiểm tra dữ liệu đầu vào (chỉ được gọi tại Main)
 public final class Validation {
@@ -84,7 +85,7 @@ public final class Validation {
     public static double getPlanTo(String input, double planFrom) throws Exception {
         double to = parseDouble(input);
         if (to <= planFrom || to > Constants.MAX_PLAN_TO || !isValidStep(to)) {
-            throw new Exception(String.format(Message.INVALID_PLAN_TO, planFrom));
+            throw new Exception(String.format(Locale.US, Message.INVALID_PLAN_TO, planFrom));
         }
         return to;
     }
@@ -98,10 +99,14 @@ public final class Validation {
         }
     }
 
-    // Hàm phụ chuyển chuỗi sang số thực bằng Wrapper Double (bắt NullPointerException & NumberFormatException)
+    // Hàm phụ chuyển chuỗi sang số thực bằng Wrapper Double (chặn hậu tố f/d như 9.5f, 8.0d)
     private static double parseDouble(String input) throws Exception {
         try {
-            return Double.parseDouble(input.trim());
+            String trimmed = input.trim();
+            if (!trimmed.matches(Constants.DECIMAL_REGEX)) {
+                throw new Exception(Message.INVALID_NUMBER);
+            }
+            return Double.parseDouble(trimmed);
         } catch (NullPointerException | NumberFormatException e) {
             throw new Exception(Message.INVALID_NUMBER);
         }
